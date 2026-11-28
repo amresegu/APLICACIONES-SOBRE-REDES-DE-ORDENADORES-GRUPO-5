@@ -15,10 +15,15 @@ const sequelize = new Sequelize(
         logging: false,
         dialectOptions: {
             connectTimeout: 20000,
-            ssl: {
-                ca: fs.readFileSync(path.join(__dirname, '..', 'ca.pem')),
-                rejectUnauthorized: false,
-            },
+            // SSL activo por defecto (Aiven). Solo se desactiva con DB_SSL=false (BD local de pruebas).
+            ...(process.env.DB_SSL === 'false'
+                ? {}
+                : {
+                    ssl: {
+                        ca: fs.readFileSync(path.join(__dirname, '..', 'ca.pem')),
+                        rejectUnauthorized: false,
+                    },
+                }),
         },
     }
 );

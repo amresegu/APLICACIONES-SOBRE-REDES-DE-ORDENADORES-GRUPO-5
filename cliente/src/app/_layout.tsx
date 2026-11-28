@@ -92,6 +92,8 @@ export default function DisenoRaiz() {
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="registro" options={{ title: "Crear cuenta", headerShown: true }} />
           <Stack.Screen name="inicio" options={{ title: "Pantalla Inicial", headerShown: true }} />
+          <Stack.Screen name="localizacion" options={{ title: "Ubicación", headerShown: true }} />
+          <Stack.Screen name="perfil" options={{ title: "Mi perfil", headerShown: true }} />
           <Stack.Screen name="servicios" options={{ title: "Menú de Servicios", headerShown: true }} />
           <Stack.Screen name="resenas" options={{ title: "Reseñas", headerShown: true }} />
           <Stack.Screen name="anadirResena" options={{ title: "Añadir una reseña", headerShown: true }} />

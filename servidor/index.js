@@ -21,6 +21,10 @@ const resenasRoutes = require('./src/routes/resenas.routes');
 const peluqueroRoutes = require('./src/routes/peluquero.routes');
 
 const app = express();
+
+// En Render hay un proxy delante del servidor: sin esto, req.ip seria siempre la IP del proxy
+// y el limitador de intentos de login/registro contaria a todos los usuarios como uno solo.
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 app.use(cors()); 
