@@ -156,7 +156,7 @@ La aplicación **MiPerruqueria** está disponible para dispositivos Android medi
 
 ### Enlace de descarga
 
-- **[Descargar MiPerruqueria (APK)](https://expo.dev/accounts/angela8a.m/projects/MiPerruqueria/builds/39a1587a-5517-4fe8-9ca0-c75fc42f0e84)**
+- **[Descargar MiPerruqueria (APK)](https://expo.dev/accounts/angela8a.m/projects/MiPerruqueria/builds/6fc0068b-7561-4bf9-9dbd-2546da8d7186)**
 
 ### Pasos para instalar la aplicación en un móvil Android
 
