@@ -9,13 +9,14 @@ function mensajeSinConexion() {
 
 export async function peticion(ruta, { metodo = "GET", cuerpo, descripcion, reintentos, timeoutMs } = {}) {
   let respuesta;
+  const reintentosEfectivos = reintentos ?? (metodo === "GET" ? undefined : 0);
 
   try {
     respuesta = await fetchAutenticado(ruta, {
       method: metodo,
       body: cuerpo ? JSON.stringify(cuerpo) : undefined,
       descripcion,
-      reintentos,
+      reintentos: reintentosEfectivos,
       timeoutMs,
     });
   } catch (error) {
@@ -32,8 +33,14 @@ export async function peticion(ruta, { metodo = "GET", cuerpo, descripcion, rein
   if (!respuesta.ok) {
     if (respuesta.status === 401) await cerrarSesion();
 
-    const fallo = new Error(datos?.error || "Error en el servidor");
+    let mensaje = datos?.error || "Error en el servidor";
+    if (respuesta.status === 429 && datos?.reintentarEnSegundos) {
+      mensaje = `Demasiados intentos. Inténtalo de nuevo en ${datos.reintentarEnSegundos} segundos.`;
+    }
+
+    const fallo = new Error(mensaje);
     fallo.estado = respuesta.status;
+    fallo.reintentarEnSegundos = datos?.reintentarEnSegundos;
     throw fallo;
   }
 

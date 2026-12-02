@@ -1,4 +1,4 @@
-const ESTADOS_REINTENTABLES = new Set([408, 425, 429, 500, 502, 503, 504]);
+const ESTADOS_REINTENTABLES = new Set([408, 425, 500, 502, 503, 504]);
 
 export class ErrorDeRed extends Error {
   constructor(mensaje, causa) {
@@ -43,8 +43,9 @@ export async function fetchConReintentos(
 ) {
   let ultimaRespuesta = null;
   let ultimoError = null;
+  const intentosTotales = Math.max(1, reintentos);
 
-  for (let intento = 0; intento < reintentos; intento++) {
+  for (let intento = 0; intento < intentosTotales; intento++) {
     let esperaServidor = null;
 
     try {
@@ -59,7 +60,7 @@ export async function fetchConReintentos(
       ultimaRespuesta = null;
     }
 
-    if (intento < reintentos - 1) {
+    if (intento < intentosTotales - 1) {
       const tope = Math.min(retardoMaxMs, retardoBaseMs * 2 ** intento);
       await esperar(esperaServidor ?? tope / 2 + Math.random() * (tope / 2));
     }

@@ -1,7 +1,7 @@
 const VENTANA_IP_MS = 15 * 60 * 1000;
-const MAX_INTENTOS_IP = 5;
+const MAX_INTENTOS_IP = 10;
 const MAX_INTENTOS_CUENTA = 5;
-const BLOQUEO_BASE_MS = 60 * 1000;
+const BLOQUEO_BASE_MS = 15 * 1000;
 const BLOQUEO_MAX_MS = 60 * 60 * 1000;
 const OLVIDO_MS = 24 * 60 * 60 * 1000;
 
@@ -22,12 +22,12 @@ function limitadorLogin(req, res, next) {
     const ip = req.ip;
     const nombre = String(req.body?.nombre ?? '').trim().toLowerCase().slice(0, 100);
 
-    // --- IP ---
     let regIp = porIp.get(ip);
     if (!regIp || ahora - regIp.inicio > VENTANA_IP_MS) {
         regIp = { intentos: 0, inicio: ahora };
         porIp.set(ip, regIp);
     }
+
     let regCuenta = nombre ? porCuenta.get(nombre) : null;
     if (regCuenta) {
         if (regCuenta.bloqueadoHasta > ahora) {
@@ -42,22 +42,26 @@ function limitadorLogin(req, res, next) {
     if (regIp.intentos >= MAX_INTENTOS_IP) {
         return rechazar(res, regIp.inicio + VENTANA_IP_MS - ahora);
     }
-    regIp.intentos++;
 
     if (nombre) {
         if (!regCuenta) {
             regCuenta = { intentos: 0, bloqueos: 0, bloqueadoHasta: 0, ultimo: ahora };
             porCuenta.set(nombre, regCuenta);
         }
-        regCuenta.intentos++;
-        regCuenta.ultimo = ahora;
 
         if (regCuenta.intentos >= MAX_INTENTOS_CUENTA) {
             regCuenta.bloqueos++;
             const duracion = Math.min(BLOQUEO_BASE_MS * 2 ** (regCuenta.bloqueos - 1), BLOQUEO_MAX_MS);
             regCuenta.bloqueadoHasta = ahora + duracion;
+            regCuenta.ultimo = ahora;
+            return rechazar(res, duracion);
         }
+
+        regCuenta.intentos++;
+        regCuenta.ultimo = ahora;
     }
+
+    regIp.intentos++;
 
     res.on('finish', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
