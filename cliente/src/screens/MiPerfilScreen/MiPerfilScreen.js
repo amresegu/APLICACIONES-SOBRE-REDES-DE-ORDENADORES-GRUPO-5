@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, router } from "expo-router";
 
 import { peticion } from "../../services/api";
